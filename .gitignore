@@ -1,0 +1,4 @@
+node_modules/
+magi.db
+.DS_Store
+*.log

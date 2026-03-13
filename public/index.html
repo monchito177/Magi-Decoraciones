@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Magi Decoraciones - Cotizaciones</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root {
+  --gold:#c9a84c; --gold-light:#f0d080; --gold-dark:#9a7a2e;
+  --dark:#1a1a2e; --dark2:#16213e; --dark3:#0f3460;
+  --white:#fff; --red:#e74c3c; --green:#27ae60; --blue:#2980b9;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Segoe UI',sans-serif;background:var(--dark);color:var(--white);min-height:100vh;}
+
+.nav{background:var(--dark2);border-bottom:2px solid var(--gold);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:64px;position:sticky;top:0;z-index:200;}
+.nav-logo-img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);}
+.nav-logo-ph{width:40px;height:40px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.nav-title{font-size:17px;font-weight:700;color:var(--gold-light);letter-spacing:1px;}
+.nav-sub{font-size:10px;color:#aaa;}
+.nav-tabs{display:flex;gap:4px;}
+.nav-tab{padding:8px 16px;border-radius:6px;cursor:pointer;font-size:13px;border:none;background:transparent;color:#aaa;transition:.2s;}
+.nav-tab:hover{background:rgba(201,168,76,.15);color:var(--gold-light);}
+.nav-tab.active{background:var(--gold);color:var(--dark);font-weight:700;}
+
+.view{display:none;padding:24px;max-width:1100px;margin:0 auto;}
+.view.active{display:block;}
+
+.card{background:var(--dark2);border:1px solid rgba(201,168,76,.25);border-radius:12px;padding:22px;margin-bottom:18px;}
+.card-title{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold);border-bottom:1px solid rgba(201,168,76,.2);padding-bottom:9px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;}
+
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;}
+.form-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.field{display:flex;flex-direction:column;gap:4px;}
+.field label{font-size:10px;color:#aaa;letter-spacing:1px;text-transform:uppercase;}
+.field input,.field select,.field textarea{background:rgba(255,255,255,.06);border:1px solid rgba(201,168,76,.25);border-radius:7px;padding:9px 11px;color:var(--white);font-size:13px;transition:.2s;outline:none;}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold);background:rgba(201,168,76,.08);}
+.field select option{background:var(--dark2);}
+.field textarea{resize:vertical;min-height:58px;}
+
+.doc-type-row{display:flex;gap:12px;margin-bottom:18px;}
+.doc-type-btn{flex:1;padding:14px;border-radius:10px;cursor:pointer;border:2px solid rgba(201,168,76,.25);background:rgba(255,255,255,.04);text-align:center;transition:.2s;}
+.doc-type-btn:hover,.doc-type-btn.active{border-color:var(--gold);background:rgba(201,168,76,.12);}
+.doc-type-btn .dt-icon{font-size:26px;margin-bottom:5px;}
+.doc-type-btn .dt-label{font-size:13px;font-weight:700;color:var(--gold-light);}
+.doc-type-btn .dt-desc{font-size:10px;color:#888;margin-top:2px;}
+
+.svc-table{width:100%;border-collapse:collapse;}
+.svc-table thead tr{background:rgba(201,168,76,.15);}
+.svc-table th{padding:9px 11px;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--gold);font-weight:600;text-align:left;}
+.svc-table td{padding:7px 9px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:middle;}
+.svc-table tr.custom-row td{background:rgba(201,168,76,.04);}
+.svc-include{width:18px;height:18px;cursor:pointer;accent-color:var(--gold);}
+.svc-price{background:rgba(255,255,255,.06);border:1px solid rgba(201,168,76,.2);border-radius:5px;padding:5px 8px;color:var(--white);width:110px;font-size:13px;outline:none;}
+.svc-price:focus{border-color:var(--gold);}
+.svc-price:disabled{opacity:.3;}
+.svc-vis{width:18px;height:18px;cursor:pointer;accent-color:var(--gold);}
+.svc-vis:disabled{opacity:.3;}
+
+.price-toggle-bar{display:flex;align-items:center;gap:10px;background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.2);border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:13px;}
+.toggle-wrap{position:relative;width:38px;height:22px;flex-shrink:0;}
+.toggle-wrap input{opacity:0;width:0;height:0;position:absolute;}
+.toggle-slider{position:absolute;inset:0;background:rgba(255,255,255,.15);border-radius:22px;cursor:pointer;transition:.25s;}
+.toggle-slider:before{content:'';position:absolute;width:16px;height:16px;left:3px;top:3px;background:white;border-radius:50%;transition:.25s;}
+.toggle-wrap input:checked + .toggle-slider{background:var(--gold);}
+.toggle-wrap input:checked + .toggle-slider:before{transform:translateX(16px);}
+
+.add-svc-row{display:grid;grid-template-columns:1fr 1fr auto auto;gap:10px;align-items:end;background:rgba(255,255,255,.03);border:1px dashed rgba(201,168,76,.3);border-radius:8px;padding:14px;margin-top:14px;}
+
+/* ── MANO DE OBRA ── */
+.mo-card{background:linear-gradient(135deg,rgba(201,168,76,.07),rgba(201,168,76,.03));border:1.5px solid rgba(201,168,76,.4);border-radius:10px;padding:18px 20px;margin-top:14px;}
+.mo-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.mo-title{font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold-light);}
+.mo-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;align-items:end;}
+.mo-pct-wrap{position:relative;display:flex;align-items:center;}
+.mo-pct-input{background:rgba(255,255,255,.08);border:1.5px solid var(--gold);border-radius:7px;padding:9px 30px 9px 11px;color:var(--gold-light);font-size:15px;font-weight:700;width:100%;outline:none;}
+.mo-pct-sym{position:absolute;right:10px;color:var(--gold);font-size:14px;font-weight:700;pointer-events:none;}
+.mo-result{background:rgba(201,168,76,.12);border:1px solid rgba(201,168,76,.3);border-radius:7px;padding:9px 11px;font-size:15px;font-weight:700;color:var(--gold-light);}
+.mo-label-tag{font-size:10px;color:#aaa;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;}
+.mo-desc-note{font-size:10px;color:#888;margin-top:8px;font-style:italic;}
+
+.total-bar{background:linear-gradient(135deg,var(--dark3),var(--dark2));border:2px solid var(--gold);border-radius:10px;padding:14px 22px;margin-top:14px;}
+.total-breakdown{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;}
+.total-line{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#aaa;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.06);}
+.total-line.mo-line{color:var(--gold);font-weight:600;}
+.total-line.final-line{color:var(--gold-light);font-size:15px;font-weight:800;border-bottom:none;margin-top:4px;}
+.total-label-main{font-size:12px;color:#aaa;letter-spacing:2px;text-transform:uppercase;}
+.total-amount{font-size:26px;font-weight:800;color:var(--gold-light);}
+.total-footer{display:flex;justify-content:space-between;align-items:flex-end;}
+
+.logo-upload-area{border:2px dashed rgba(201,168,76,.4);border-radius:10px;padding:20px;text-align:center;cursor:pointer;transition:.2s;}
+.logo-upload-area:hover{border-color:var(--gold);background:rgba(201,168,76,.05);}
+.logo-preview{max-height:80px;max-width:200px;border-radius:8px;margin:0 auto;display:block;}
+
+.btn{padding:10px 18px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:600;letter-spacing:.5px;transition:.2s;display:inline-flex;align-items:center;gap:7px;}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:var(--dark);}
+.btn-gold:hover{opacity:.9;transform:translateY(-1px);}
+.btn-outline{background:transparent;border:1px solid var(--gold);color:var(--gold);}
+.btn-outline:hover{background:rgba(201,168,76,.1);}
+.btn-red{background:var(--red);color:white;}
+.btn-red:hover{opacity:.85;}
+.btn-green{background:var(--green);color:white;}
+.btn-green:hover{opacity:.85;}
+.btn-sm{padding:6px 12px;font-size:12px;}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;}
+
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+.stat-card{background:var(--dark2);border:1px solid rgba(201,168,76,.2);border-radius:10px;padding:14px;text-align:center;}
+.stat-val{font-size:22px;font-weight:800;color:var(--gold-light);}
+.stat-label{font-size:10px;color:#888;margin-top:3px;letter-spacing:1px;text-transform:uppercase;}
+
+.search-row{display:flex;gap:10px;margin-bottom:18px;}
+.search-input{flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(201,168,76,.25);border-radius:8px;padding:10px 13px;color:white;font-size:13px;outline:none;}
+.search-input:focus{border-color:var(--gold);}
+
+.hist-empty{text-align:center;padding:50px;color:#666;font-size:14px;}
+.hist-item{background:rgba(255,255,255,.04);border:1px solid rgba(201,168,76,.15);border-radius:10px;padding:14px 18px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;transition:.2s;}
+.hist-item:hover{border-color:var(--gold);background:rgba(201,168,76,.07);}
+.hist-num{font-size:11px;color:var(--gold);font-weight:700;}
+.hist-name{font-size:15px;font-weight:600;margin:2px 0;}
+.hist-meta{font-size:11px;color:#888;}
+.hist-badge{padding:4px 11px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:1px;}
+.badge-cot{background:rgba(52,152,219,.2);color:#5dade2;border:1px solid #5dade2;}
+.badge-con{background:rgba(39,174,96,.2);color:#58d68d;border:1px solid #58d68d;}
+
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:500;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:var(--dark2);border:1px solid var(--gold);border-radius:14px;width:95vw;max-width:820px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;}
+.modal-header{padding:16px 20px;border-bottom:1px solid rgba(201,168,76,.2);display:flex;justify-content:space-between;align-items:center;}
+.modal-header h3{color:var(--gold-light);font-size:15px;}
+.modal-close{background:rgba(255,255,255,.08);border:none;color:#aaa;cursor:pointer;padding:6px 12px;border-radius:6px;font-size:13px;}
+.modal-close:hover{background:var(--red);color:white;}
+.modal-body{flex:1;overflow-y:auto;padding:20px;}
+.modal-footer{padding:14px 20px;border-top:1px solid rgba(201,168,76,.2);display:flex;gap:10px;justify-content:flex-end;}
+
+.preview-doc{background:white;color:#222;padding:40px 46px;max-width:700px;margin:0 auto;font-family:Georgia,serif;line-height:1.5;font-size:13px;}
+.preview-doc .ph{text-align:center;border-bottom:3px double #b8960c;padding-bottom:18px;margin-bottom:18px;}
+.preview-doc .ph-logo{max-height:70px;max-width:180px;margin:0 auto 8px;display:block;}
+.preview-doc .ph-empresa{font-size:20px;font-weight:bold;color:#1a1a1a;letter-spacing:2px;}
+.preview-doc .ph-sub{font-size:11px;color:#888;letter-spacing:1px;}
+.preview-doc .ph-tipo{font-size:13px;font-weight:bold;color:#b8960c;letter-spacing:3px;margin-top:6px;}
+.preview-doc .meta-row{display:flex;justify-content:space-between;font-size:11px;color:#666;margin-bottom:20px;border-bottom:1px solid #eee;padding-bottom:10px;}
+.preview-doc .sec-title{font-size:10px;font-weight:bold;letter-spacing:3px;text-transform:uppercase;color:#b8960c;border-bottom:1px solid #f0d070;padding-bottom:4px;margin:18px 0 10px;}
+.preview-doc .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;margin-bottom:6px;}
+.preview-doc .pfield label{display:block;font-size:9px;color:#aaa;letter-spacing:1px;text-transform:uppercase;}
+.preview-doc .pfield span{font-size:12px;color:#222;border-bottom:1px solid #ddd;display:block;padding-bottom:2px;}
+.preview-doc table{width:100%;border-collapse:collapse;font-size:12px;}
+.preview-doc thead tr{background:#1a1a2e;color:#e8d98a;}
+.preview-doc thead th{padding:8px 10px;text-align:left;font-size:10px;letter-spacing:1px;}
+.preview-doc tbody tr:nth-child(even){background:#f9f9f9;}
+.preview-doc tbody td{padding:7px 10px;border-bottom:1px solid #eee;}
+.preview-doc .subtotal-tr td{background:#f0f0f0!important;color:#555;font-style:italic;font-size:11px;}
+.preview-doc .mo-tr td{background:#fdf5e0!important;color:#7a5c0a;font-weight:600;}
+.preview-doc .total-tr{background:#1a1a2e!important;color:#e8d98a;font-weight:bold;}
+.preview-doc .firma-row{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:30px;}
+.preview-doc .firma-box{text-align:center;border:1px solid #ccc;padding:14px;border-radius:6px;}
+.preview-doc .firma-line{border-top:1px solid #777;margin-top:50px;padding-top:6px;font-size:10px;color:#777;}
+.preview-doc .footer-doc{text-align:center;font-size:10px;color:#bbb;margin-top:24px;border-top:1px solid #eee;padding-top:10px;}
+
+.notif{position:fixed;top:74px;right:20px;z-index:999;background:var(--green);color:white;padding:11px 18px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:0 4px 20px rgba(0,0,0,.4);transform:translateX(160%);transition:.3s;}
+.notif.show{transform:translateX(0);}
+.notif.error{background:var(--red);}
+
+.tag-custom{font-size:9px;background:rgba(201,168,76,.2);color:var(--gold);border:1px solid rgba(201,168,76,.4);border-radius:4px;padding:1px 5px;margin-left:4px;vertical-align:middle;}
+
+@media(max-width:640px){
+  .view{padding:12px;}
+  .stats-row{grid-template-columns:repeat(2,1fr);}
+  .form-grid-3{grid-template-columns:1fr;}
+  .add-svc-row{grid-template-columns:1fr 1fr;}
+  .mo-row{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<div class="notif" id="notif"></div>
+
+<div class="modal-overlay" id="modal-preview">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>👁 Vista Previa del Documento</h3>
+      <button class="modal-close" onclick="closePreview()">✕ Cerrar</button>
+    </div>
+    <div class="modal-body" id="modal-content"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closePreview()">Cancelar</button>
+      <button class="btn btn-green" onclick="guardarDoc()">💾 Guardar</button>
+      <button class="btn btn-gold" onclick="generarPDF()">📥 Descargar PDF</button>
+    </div>
+  </div>
+</div>
+
+<div class="nav">
+  <div style="display:flex;align-items:center;gap:12px">
+    <div id="nav-logo-wrap"><div class="nav-logo-ph">✦</div></div>
+    <div>
+      <div class="nav-title" id="nav-empresa-name">Magi Decoraciones</div>
+      <div class="nav-sub">Sistema de Cotizaciones</div>
+    </div>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showView('nueva',this)">➕ Nueva</button>
+    <button class="nav-tab" onclick="showView('historial',this)">📋 Historial</button>
+    <button class="nav-tab" onclick="showView('config',this)">⚙️ Config</button>
+  </div>
+</div>
+
+<!-- ===== NUEVA ===== -->
+<div class="view active" id="view-nueva">
+  <div class="card">
+    <div class="card-title">📄 Tipo de Documento</div>
+    <div class="doc-type-row">
+      <div class="doc-type-btn active" id="dt-cot" onclick="setDocType('cotizacion')">
+        <div class="dt-icon">📋</div>
+        <div class="dt-label">Cotización</div>
+        <div class="dt-desc">Propuesta sin compromiso</div>
+      </div>
+      <div class="doc-type-btn" id="dt-con" onclick="setDocType('contrato')">
+        <div class="dt-icon">📝</div>
+        <div class="dt-label">Contrato</div>
+        <div class="dt-desc">Documento vinculante con firmas</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">👤 Datos del Cliente</div>
+    <div class="form-grid">
+      <div class="field"><label>Nombre completo *</label><input id="f_nombre" type="text" placeholder="Ej: María García López"></div>
+      <div class="field"><label>DNI / Documento *</label><input id="f_dni" type="text" placeholder="Ej: 12345678" maxlength="20"></div>
+      <div class="field"><label>Teléfono</label><input id="f_tel" type="text" placeholder="Ej: 987 654 321"></div>
+      <div class="field"><label>Correo electrónico</label><input id="f_email" type="email" placeholder="cliente@correo.com"></div>
+      <div class="field"><label>Dirección</label><input id="f_dir" type="text" placeholder="Av. / Jr. / Calle..."></div>
+      <div class="field"><label>Distrito / Ciudad</label><input id="f_ciudad" type="text" placeholder="Ej: Lima"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🎉 Datos del Evento</div>
+    <div class="form-grid">
+      <div class="field"><label>Tipo de evento *</label>
+        <select id="f_tipo">
+          <option value="">Seleccionar...</option>
+          <option>Cumpleaños</option><option>Matrimonio</option><option>Bautizo</option>
+          <option>Quinceañero</option><option>Aniversario</option><option>Graduación</option>
+          <option>Corporativo</option><option>Otro</option>
+        </select>
+      </div>
+      <div class="field"><label>Fecha del evento *</label><input id="f_fecha" type="date"></div>
+      <div class="field"><label>Hora de inicio</label><input id="f_hora" type="time"></div>
+      <div class="field"><label>Hora de fin</label><input id="f_horafin" type="time"></div>
+      <div class="field"><label>N.° de invitados</label><input id="f_invitados" type="number" placeholder="Ej: 80" min="1"></div>
+      <div class="field"><label>Local / Lugar</label><input id="f_local" type="text" placeholder="Nombre o dirección del local"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span>🛎 Servicios y Precios</span>
+      <span id="precio-toggle-label" style="font-size:11px;color:#aaa;font-weight:400;letter-spacing:0"></span>
+    </div>
+
+    <div class="price-toggle-bar" id="global-price-bar" style="display:none">
+      <label class="toggle-wrap">
+        <input type="checkbox" id="toggle-mostrar-precios" checked onchange="onToggleGlobalPrecios(this.checked)">
+        <span class="toggle-slider"></span>
+      </label>
+      <span style="font-size:13px">Mostrar precios en el documento</span>
+      <span style="font-size:11px;color:#888;margin-left:auto">También puedes ocultar precio por servicio con el ojo 👁</span>
+    </div>
+
+    <table class="svc-table">
+      <thead>
+        <tr>
+          <th>✓</th>
+          <th></th>
+          <th>Servicio</th>
+          <th>Descripción</th>
+          <th>Precio (S/)</th>
+          <th id="th-vis" style="display:none">Mostrar</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="svc-body"></tbody>
+    </table>
+
+    <div class="add-svc-row">
+      <div class="field">
+        <label>Nombre del servicio</label>
+        <input id="new-svc-nombre" type="text" placeholder="Ej: Globos temáticos">
+      </div>
+      <div class="field">
+        <label>Descripción</label>
+        <input id="new-svc-desc" type="text" placeholder="Ej: Arreglo de 50 globos">
+      </div>
+      <div class="field">
+        <label>Precio (S/)</label>
+        <input id="new-svc-precio" type="number" placeholder="0.00" min="0" step="0.01" style="width:110px">
+      </div>
+      <button class="btn btn-gold btn-sm" onclick="agregarServicioCustom()" style="margin-bottom:1px">+ Agregar</button>
+    </div>
+
+    <!-- ── MANO DE OBRA ── -->
+    <div class="mo-card">
+      <div class="mo-header">
+        <div class="mo-title">🔧 Mano de Obra</div>
+        <label class="toggle-wrap" title="Incluir mano de obra">
+          <input type="checkbox" id="mo-activo" checked onchange="calcTotal()">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="mo-row">
+        <div>
+          <div class="mo-label-tag">Porcentaje sobre servicios (%)</div>
+          <div class="mo-pct-wrap">
+            <input class="mo-pct-input" type="number" id="mo-pct" value="20" min="0" max="200" step="0.5" oninput="calcTotal()" placeholder="20">
+            <span class="mo-pct-sym">%</span>
+          </div>
+        </div>
+        <div>
+          <div class="mo-label-tag">Subtotal servicios</div>
+          <div class="mo-result" id="mo-subtotal-svc">S/ 0.00</div>
+        </div>
+        <div>
+          <div class="mo-label-tag">Mano de obra calculada</div>
+          <div class="mo-result" id="mo-monto">S/ 0.00</div>
+        </div>
+      </div>
+      <div class="mo-desc-note">La mano de obra se calcula automáticamente sobre el subtotal de servicios. Se muestra como línea separada en el documento.</div>
+    </div>
+
+    <div class="total-bar">
+      <div style="flex:1">
+        <div class="total-breakdown" id="total-breakdown">
+          <div class="total-line"><span>Subtotal servicios</span><span id="td-subtotal">S/ 0.00</span></div>
+          <div class="total-line mo-line" id="td-mo-row"><span>🔧 Mano de obra (<span id="td-mo-pct">20</span>%)</span><span id="td-mo">S/ 0.00</span></div>
+        </div>
+        <div class="total-footer">
+          <div>
+            <div class="total-label-main">Total del Paquete</div>
+            <div style="font-size:10px;color:#888;margin-top:2px" id="svc-count">0 servicios</div>
+          </div>
+          <div class="total-amount">S/ <span id="total-display">0.00</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="pago-card" style="display:none">
+    <div class="card-title">💰 Condiciones de Pago</div>
+    <div class="form-grid-3">
+      <div class="field"><label>Adelanto / Separación (S/)</label><input id="f_adelanto" type="number" placeholder="0.00" min="0"></div>
+      <div class="field"><label>Segunda cuota (S/)</label><input id="f_cuota2" type="number" placeholder="0.00" min="0"></div>
+      <div class="field"><label>Saldo al evento (S/)</label><input id="f_saldo" type="number" placeholder="0.00" min="0"></div>
+    </div>
+    <div class="field" style="margin-top:12px"><label>Observaciones</label>
+      <textarea id="f_obs" placeholder="Notas adicionales..."></textarea>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-outline" onclick="abrirPreview()">👁 Vista Previa</button>
+    <button class="btn btn-gold" onclick="generarPDF()">📥 Descargar PDF</button>
+    <button class="btn btn-green" onclick="guardarDoc()">💾 Guardar</button>
+    <button class="btn btn-red" onclick="limpiarForm()" style="margin-left:auto">🔄 Limpiar</button>
+  </div>
+</div>
+
+<!-- ===== HISTORIAL ===== -->
+<div class="view" id="view-historial">
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-val" id="st-total">0</div><div class="stat-label">Total docs.</div></div>
+    <div class="stat-card"><div class="stat-val" id="st-cot">0</div><div class="stat-label">Cotizaciones</div></div>
+    <div class="stat-card"><div class="stat-val" id="st-con">0</div><div class="stat-label">Contratos</div></div>
+    <div class="stat-card"><div class="stat-val" id="st-monto">S/0</div><div class="stat-label">Monto total</div></div>
+  </div>
+  <div class="search-row">
+    <input class="search-input" id="hist-search" placeholder="🔍 Buscar por nombre, DNI, tipo de evento..." oninput="buscarHistorial()">
+    <button class="btn btn-green" onclick="exportarCSV()">📊 Exportar CSV</button>
+    <button class="btn btn-red" onclick="limpiarHistorial()">🗑 Limpiar todo</button>
+  </div>
+  <div id="hist-list"></div>
+</div>
+
+<!-- ===== CONFIG ===== -->
+<div class="view" id="view-config">
+  <div class="card">
+    <div class="card-title">🏢 Datos de la Empresa</div>
+    <div class="form-grid">
+      <div class="field"><label>Nombre de la empresa</label><input id="cfg_empresa" type="text"></div>
+      <div class="field"><label>RUC</label><input id="cfg_ruc" type="text" maxlength="11" placeholder="20123456789"></div>
+      <div class="field"><label>Teléfono empresa</label><input id="cfg_tel" type="text"></div>
+      <div class="field"><label>Correo empresa</label><input id="cfg_email" type="email"></div>
+      <div class="field"><label>Dirección empresa</label><input id="cfg_dir" type="text"></div>
+      <div class="field"><label>Ciudad</label><input id="cfg_ciudad" type="text"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">🖼 Logo de la Empresa</div>
+    <div class="logo-upload-area" onclick="document.getElementById('logo-input').click()">
+      <div id="logo-preview-wrap">
+        <div style="font-size:36px">📁</div>
+        <div style="font-size:12px;color:#888;margin-top:8px">Haz clic para subir tu logo<br><small>PNG, JPG — recomendado fondo transparente</small></div>
+      </div>
+      <input type="file" id="logo-input" accept="image/*" style="display:none" onchange="cargarLogo(this)">
+    </div>
+    <div class="btn-row" style="margin-top:10px">
+      <button class="btn btn-red" id="btn-quitar-logo" style="display:none;padding:6px 14px;font-size:12px" onclick="quitarLogo()">✕ Quitar logo</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">📝 Condiciones por Defecto</div>
+    <div class="field"><label>Condiciones de cotización (una por línea)</label>
+      <textarea id="cfg_cond_cot" rows="4"></textarea>
+    </div>
+    <div class="field" style="margin-top:12px"><label>Condiciones de contrato (una por línea)</label>
+      <textarea id="cfg_cond_con" rows="5"></textarea>
+    </div>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-gold" onclick="guardarConfig()">💾 Guardar Configuración</button>
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost:3000/api';
+const {jsPDF} = window.jspdf;
+
+const SERVICIOS_BASE = [
+  {id:'dec',icon:'🎀',nombre:'Decoración general',desc:'Decoración temática completa del evento'},
+  {id:'men',icon:'🍽',nombre:'Menaje',desc:'Vajilla, cristalería y cubertería'},
+  {id:'mes',icon:'🪑',nombre:'Mesas',desc:'Alquiler de mesas con mantelería'},
+  {id:'sil',icon:'🪑',nombre:'Sillas',desc:'Alquiler de sillas con fundas'},
+  {id:'boc',icon:'🥐',nombre:'Bocaditos / Canapés',desc:'Selección de bocaditos para el evento'},
+  {id:'tor',icon:'🎂',nombre:'Torta personalizada',desc:'Torta decorada según temática'},
+  {id:'dj', icon:'🎧',nombre:'DJ + Sonido e iluminación',desc:'DJ, equipo de sonido e iluminación'},
+  {id:'cha',icon:'🥂',nombre:'Champagne / Brindis',desc:'Servicio de champagne para el brindis'},
+  {id:'mc', icon:'🎤',nombre:'Maestro de Ceremonia',desc:'Animación y conducción del evento'},
+  {id:'tol',icon:'⛺',nombre:'Toldo / Carpa',desc:'Toldo o carpa exterior'},
+  {id:'loc',icon:'🏛',nombre:'Local',desc:'Alquiler del local o espacio'},
+  {id:'hl', icon:'🎭',nombre:'Hora Loca',desc:'Animación, accesorios y show'},
+  {id:'cen',icon:'🍽',nombre:'Cena',desc:'Menú completo por persona'},
+  {id:'fot',icon:'📸',nombre:'Fotógrafo',desc:'Fotografía profesional del evento'},
+  {id:'cdm',icon:'💐',nombre:'Centro de Mesa',desc:'Centros de mesa decorativos'},
+];
+
+let docType = 'cotizacion';
+let cfg = {};
+let logoDataURL = null;
+let serviciosCustom = [];
+let mostrarPreciosGlobal = true;
+
+async function init() {
+  renderServicios();
+  await cargarConfig();
+}
+
+function getAllServicios() { return [...SERVICIOS_BASE, ...serviciosCustom]; }
+
+function renderServicios() {
+  const esCotizacion = docType === 'cotizacion';
+  document.getElementById('th-vis').style.display = esCotizacion ? '' : 'none';
+  document.getElementById('global-price-bar').style.display = esCotizacion ? 'flex' : 'none';
+  const tbody = document.getElementById('svc-body');
+  tbody.innerHTML = getAllServicios().map(s => {
+    const isCustom = !!s.custom;
+    return `<tr data-id="${s.id}" ${isCustom?'class="custom-row"':''}>
+      <td><input type="checkbox" class="svc-include" checked onchange="calcTotal()" data-id="${s.id}"></td>
+      <td style="font-size:15px">${s.icon}</td>
+      <td style="font-size:13px">${s.nombre}${isCustom?'<span class="tag-custom">custom</span>':''}</td>
+      <td style="font-size:11px;color:#888">${s.desc}</td>
+      <td><input type="number" class="svc-price" data-id="${s.id}" placeholder="0.00" min="0" step="0.01" oninput="calcTotal()" value="${s.precio||''}"></td>
+      <td style="display:${esCotizacion?'':'none'};text-align:center">
+        <input type="checkbox" class="svc-vis" checked data-id="${s.id}" title="Mostrar precio en cotización">
+      </td>
+      <td>${isCustom?`<button class="btn btn-red btn-sm" onclick="eliminarCustom('${s.id}')" style="padding:4px 8px;font-size:11px">✕</button>`:'&nbsp;'}</td>
+    </tr>`;
+  }).join('');
+  calcTotal();
+}
+
+function agregarServicioCustom() {
+  const nombre = document.getElementById('new-svc-nombre').value.trim();
+  const desc   = document.getElementById('new-svc-desc').value.trim();
+  const precio = parseFloat(document.getElementById('new-svc-precio').value) || 0;
+  if (!nombre) { showNotif('Escribe el nombre del servicio', true); return; }
+  const id = 'custom_' + Date.now();
+  serviciosCustom.push({ id, icon:'✨', nombre, desc: desc||'Servicio personalizado', precio, custom: true });
+  document.getElementById('new-svc-nombre').value = '';
+  document.getElementById('new-svc-desc').value = '';
+  document.getElementById('new-svc-precio').value = '';
+  renderServicios();
+  showNotif('Servicio agregado');
+}
+
+function eliminarCustom(id) {
+  serviciosCustom = serviciosCustom.filter(s => s.id !== id);
+  renderServicios();
+}
+
+function getManoDeObra() {
+  const activo = document.getElementById('mo-activo').checked;
+  const pct = parseFloat(document.getElementById('mo-pct').value) || 0;
+  return { activo, pct };
+}
+
+function calcTotal() {
+  let subtotal = 0, count = 0;
+  document.querySelectorAll('.svc-include').forEach(cb => {
+    const inp = document.querySelector(`.svc-price[data-id="${cb.dataset.id}"]`);
+    inp.disabled = !cb.checked;
+    const visEl = document.querySelector(`.svc-vis[data-id="${cb.dataset.id}"]`);
+    if (visEl) visEl.disabled = !cb.checked;
+    if (cb.checked) { subtotal += parseFloat(inp.value)||0; count++; }
+  });
+
+  const {activo, pct} = getManoDeObra();
+  const moMonto = activo ? subtotal * pct / 100 : 0;
+  const total = subtotal + moMonto;
+
+  // Actualizar indicadores de mano de obra
+  document.getElementById('mo-subtotal-svc').textContent = 'S/ ' + subtotal.toFixed(2);
+  document.getElementById('mo-monto').textContent = 'S/ ' + moMonto.toFixed(2);
+
+  // Actualizar desglose en total-bar
+  document.getElementById('td-subtotal').textContent = 'S/ ' + subtotal.toFixed(2);
+  document.getElementById('td-mo-pct').textContent = pct;
+  document.getElementById('td-mo').textContent = 'S/ ' + moMonto.toFixed(2);
+  const moRow = document.getElementById('td-mo-row');
+  moRow.style.display = activo ? 'flex' : 'none';
+
+  document.getElementById('total-display').textContent = total.toFixed(2);
+  document.getElementById('svc-count').textContent = `${count} servicio${count!==1?'s':''} incluido${count!==1?'s':''}`;
+}
+
+function onToggleGlobalPrecios(on) {
+  mostrarPreciosGlobal = on;
+  document.querySelectorAll('.svc-vis').forEach(cb => { if (!cb.disabled) cb.checked = on; });
+}
+
+function setDocType(t) {
+  docType = t;
+  document.getElementById('dt-cot').classList.toggle('active', t==='cotizacion');
+  document.getElementById('dt-con').classList.toggle('active', t==='contrato');
+  document.getElementById('pago-card').style.display = t==='contrato' ? 'block' : 'none';
+  renderServicios();
+}
+
+function showView(v, el) {
+  document.querySelectorAll('.view').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(x => x.classList.remove('active'));
+  document.getElementById('view-' + v).classList.add('active');
+  if (el) el.classList.add('active');
+  if (v === 'historial') cargarHistorial();
+}
+
+function getDatos() {
+  const esCotizacion = docType === 'cotizacion';
+  const svcs = [];
+  document.querySelectorAll('.svc-include').forEach(cb => {
+    if (!cb.checked) return;
+    const s = getAllServicios().find(x => x.id === cb.dataset.id);
+    const inp = document.querySelector(`.svc-price[data-id="${cb.dataset.id}"]`);
+    const visEl = document.querySelector(`.svc-vis[data-id="${cb.dataset.id}"]`);
+    const mostrarPrecio = esCotizacion ? (visEl ? visEl.checked : true) : true;
+    svcs.push({ ...s, precio: parseFloat(inp.value)||0, mostrarPrecio });
+  });
+
+  const {activo: moActivo, pct: moPct} = getManoDeObra();
+  const subtotalServicios = svcs.reduce((a,s) => a + s.precio, 0);
+  const moMonto = moActivo ? subtotalServicios * moPct / 100 : 0;
+
+  return {
+    tipo: docType,
+    mostrarPreciosGlobal: esCotizacion ? mostrarPreciosGlobal : true,
+    nombre: document.getElementById('f_nombre').value.trim(),
+    dni: document.getElementById('f_dni').value.trim(),
+    tel: document.getElementById('f_tel').value.trim(),
+    email: document.getElementById('f_email').value.trim(),
+    dir: document.getElementById('f_dir').value.trim(),
+    ciudad: document.getElementById('f_ciudad').value.trim(),
+    tipo_evento: document.getElementById('f_tipo').value,
+    fecha: document.getElementById('f_fecha').value,
+    hora: document.getElementById('f_hora').value,
+    horafin: document.getElementById('f_horafin').value,
+    invitados: document.getElementById('f_invitados').value,
+    local: document.getElementById('f_local').value.trim(),
+    adelanto: document.getElementById('f_adelanto').value,
+    cuota2: document.getElementById('f_cuota2').value,
+    saldo: document.getElementById('f_saldo').value,
+    obs: document.getElementById('f_obs').value.trim(),
+    servicios: svcs,
+    subtotalServicios,
+    moActivo,
+    moPct,
+    moMonto,
+    total: subtotalServicios + moMonto
+  };
+}
+
+function validar(d) {
+  if (!d.nombre) return 'El nombre del cliente es requerido.';
+  if (!d.dni) return 'El DNI es requerido.';
+  if (!d.tipo_evento) return 'Selecciona el tipo de evento.';
+  if (!d.fecha) return 'La fecha del evento es requerida.';
+  if (!d.servicios.length) return 'Selecciona al menos un servicio.';
+  return null;
+}
+
+function fmtFecha(f) {
+  if (!f) return '—';
+  return new Date(f + 'T00:00:00').toLocaleDateString('es-PE', {day:'2-digit',month:'long',year:'numeric'});
+}
+
+function limpiarForm() {
+  ['f_nombre','f_dni','f_tel','f_email','f_dir','f_ciudad','f_local',
+   'f_invitados','f_adelanto','f_cuota2','f_saldo','f_obs'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('f_tipo').value = '';
+  document.getElementById('f_fecha').value = '';
+  document.getElementById('f_hora').value = '';
+  document.getElementById('f_horafin').value = '';
+  serviciosCustom = [];
+  mostrarPreciosGlobal = true;
+  document.getElementById('toggle-mostrar-precios').checked = true;
+  document.getElementById('mo-activo').checked = true;
+  document.getElementById('mo-pct').value = 20;
+  renderServicios();
+  showNotif('Formulario limpiado');
+}
+
+function cargarEnForm(d) {
+  setDocType(d.tipo || 'cotizacion');
+  ['nombre','dni','tel','email','dir','ciudad','local','invitados','adelanto','cuota2','saldo','obs']
+    .forEach(k => { const el = document.getElementById('f_' + k); if (el) el.value = d[k]||''; });
+  document.getElementById('f_tipo').value = d.tipo_evento||'';
+  document.getElementById('f_fecha').value = d.fecha||'';
+  document.getElementById('f_hora').value = d.hora||'';
+  document.getElementById('f_horafin').value = d.horafin||'';
+  serviciosCustom = (d.servicios||[]).filter(s => s.custom).map(s => ({...s}));
+  renderServicios();
+  d.servicios?.forEach(s => {
+    const cb = document.querySelector(`.svc-include[data-id="${s.id}"]`);
+    if (cb) cb.checked = true;
+    const inp = document.querySelector(`.svc-price[data-id="${s.id}"]`);
+    if (inp) { inp.value = s.precio; inp.disabled = false; }
+    const vis = document.querySelector(`.svc-vis[data-id="${s.id}"]`);
+    if (vis) vis.checked = s.mostrarPrecio !== false;
+  });
+  document.querySelectorAll('.svc-include').forEach(cb => {
+    if (!d.servicios?.find(s => s.id === cb.dataset.id)) {
+      cb.checked = false;
+      const inp = document.querySelector(`.svc-price[data-id="${cb.dataset.id}"]`);
+      if (inp) { inp.value=''; inp.disabled=true; }
+    }
+  });
+  mostrarPreciosGlobal = d.mostrarPreciosGlobal !== false;
+  const tgl = document.getElementById('toggle-mostrar-precios');
+  if (tgl) tgl.checked = mostrarPreciosGlobal;
+  // Restaurar mano de obra
+  document.getElementById('mo-activo').checked = d.moActivo !== false;
+  document.getElementById('mo-pct').value = d.moPct || 20;
+  calcTotal();
+}
+
+// ── GUARDAR ───────────────────────────────────────────────────
+async function guardarDoc() {
+  const d = getDatos();
+  const err = validar(d);
+  if (err) { showNotif(err, true); return; }
+  closePreview();
+  try {
+    const { numero } = await fetch(`${API}/siguiente-numero/${d.tipo}`).then(r => r.json());
+    await fetch(`${API}/documentos`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ numero, tipo: d.tipo, nombre: d.nombre, dni: d.dni,
+        tipo_evento: d.tipo_evento, fecha_evento: d.fecha, total: d.total, datos: {...d, numero} })
+    });
+    showNotif('✅ Guardado correctamente');
+    cargarHistorial();
+  } catch(e) { showNotif('Error al guardar', true); }
+}
+
+// ── HISTORIAL ─────────────────────────────────────────────────
+async function cargarHistorial(q='') {
+  try {
+    const [docs, stats] = await Promise.all([
+      fetch(`${API}/documentos?q=${encodeURIComponent(q)}`).then(r => r.json()),
+      fetch(`${API}/stats`).then(r => r.json())
+    ]);
+    document.getElementById('st-total').textContent = stats.total;
+    document.getElementById('st-cot').textContent   = stats.cots;
+    document.getElementById('st-con').textContent   = stats.cons;
+    document.getElementById('st-monto').textContent = 'S/' + Number(stats.monto).toFixed(0);
+    renderHistorial(docs);
+  } catch(e) { console.error(e); }
+}
+
+function buscarHistorial() { cargarHistorial(document.getElementById('hist-search').value); }
+
+function renderHistorial(docs) {
+  const el = document.getElementById('hist-list');
+  if (!docs.length) { el.innerHTML='<div class="hist-empty">📭 No hay registros aún.</div>'; return; }
+  el.innerHTML = docs.map(h => `
+    <div class="hist-item">
+      <div>
+        <div class="hist-num">${h.numero}</div>
+        <div class="hist-name">${h.nombre}</div>
+        <div class="hist-meta">📅 ${h.fecha_evento||'—'} &nbsp;|&nbsp; 🎉 ${h.tipo_evento} &nbsp;|&nbsp; DNI: ${h.dni} &nbsp;|&nbsp; ${h.creado_en}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div>
+          <div class="hist-badge ${h.tipo==='cotizacion'?'badge-cot':'badge-con'}">${h.tipo==='cotizacion'?'COTIZACIÓN':'CONTRATO'}</div>
+          <div style="text-align:right;margin-top:4px;font-size:14px;font-weight:800;color:#f0d080">S/ ${Number(h.total).toFixed(2)}</div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-outline" style="padding:7px 10px" onclick="previewHistorial(${h.id})">👁</button>
+          <button class="btn btn-gold"    style="padding:7px 10px" onclick="rePDF(${h.id})">📥</button>
+          <button class="btn btn-red"     style="padding:7px 10px" onclick="eliminarDoc(${h.id})">🗑</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+async function previewHistorial(id) {
+  const reg = await fetch(`${API}/documentos/${id}`).then(r => r.json());
+  document.getElementById('modal-content').innerHTML = buildPreviewHTML(reg.datos);
+  document.getElementById('modal-preview').classList.add('open');
+}
+
+async function rePDF(id) {
+  const reg = await fetch(`${API}/documentos/${id}`).then(r => r.json());
+  cargarEnForm(reg.datos);
+  setTimeout(() => generarPDF(reg.datos.numero), 80);
+}
+
+async function eliminarDoc(id) {
+  if (!confirm('¿Eliminar este registro?')) return;
+  await fetch(`${API}/documentos/${id}`, {method:'DELETE'});
+  showNotif('Registro eliminado');
+  cargarHistorial(document.getElementById('hist-search').value);
+}
+
+async function limpiarHistorial() {
+  if (!confirm('¿Eliminar TODOS los registros?')) return;
+  await fetch(`${API}/documentos`, {method:'DELETE'});
+  cargarHistorial(); showNotif('Historial limpiado');
+}
+
+async function exportarCSV() {
+  const docs = await fetch(`${API}/documentos`).then(r => r.json());
+  if (!docs.length) { showNotif('No hay registros', true); return; }
+  const headers = ['N° Documento','Tipo','Nombre','DNI','Evento','Fecha Evento','Fecha Creación','Total (S/)'];
+  const rows = docs.map(h => [h.numero, h.tipo==='cotizacion'?'Cotización':'Contrato',
+    h.nombre, h.dni, h.tipo_evento, h.fecha_evento||'', h.creado_en, Number(h.total).toFixed(2)]);
+  const csv = [headers,...rows].map(r => r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'}));
+  a.download = `magi_historial_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click(); showNotif('✅ CSV exportado');
+}
+
+// ── PREVIEW HTML ──────────────────────────────────────────────
+function abrirPreview() {
+  const d = getDatos();
+  const err = validar(d);
+  if (err) { showNotif(err, true); return; }
+  document.getElementById('modal-content').innerHTML = buildPreviewHTML(d);
+  document.getElementById('modal-preview').classList.add('open');
+}
+function closePreview() { document.getElementById('modal-preview').classList.remove('open'); }
+
+function buildPreviewHTML(d) {
+  const conds = ((d.tipo==='cotizacion' ? cfg.cond_cot : cfg.cond_con)||'').split('\n').filter(Boolean);
+  const logoHtml = logoDataURL ? `<img src="${logoDataURL}" class="ph-logo">` : '';
+  const esCot = d.tipo === 'cotizacion';
+  const mostrarPrecios = !esCot || d.mostrarPreciosGlobal !== false;
+  const tienePago = d.tipo==='contrato' && (d.adelanto||d.cuota2||d.saldo);
+
+  const pagoHTML = tienePago ? `
+    <div class="sec-title">IV. CONDICIONES DE PAGO</div>
+    <div class="grid2">
+      ${d.adelanto?`<div class="pfield"><label>Adelanto</label><span>S/ ${parseFloat(d.adelanto).toFixed(2)}</span></div>`:''}
+      ${d.cuota2?`<div class="pfield"><label>Segunda cuota</label><span>S/ ${parseFloat(d.cuota2).toFixed(2)}</span></div>`:''}
+      ${d.saldo?`<div class="pfield"><label>Saldo al evento</label><span>S/ ${parseFloat(d.saldo).toFixed(2)}</span></div>`:''}
+    </div>` : '';
+  const condSec  = tienePago ? 'V'  : 'IV';
+  const firmaSec = tienePago ? 'VI' : 'V';
+  const firmasHTML = d.tipo==='contrato' ? `
+    <div class="sec-title">${firmaSec}. CONFORMIDAD Y FIRMAS</div>
+    <div class="firma-row">
+      <div class="firma-box"><div class="firma-line">Firma del Cliente</div>
+        <p style="font-size:10px;color:#888;margin-top:4px">${d.nombre}</p>
+        <p style="font-size:10px;color:#888">DNI: ${d.dni}</p></div>
+      <div class="firma-box"><div class="firma-line">Firma y Sello — ${cfg.empresa||'Magi Decoraciones'}</div>
+        ${cfg.ruc?`<p style="font-size:10px;color:#888;margin-top:4px">RUC: ${cfg.ruc}</p>`:''}</div>
+    </div>` : '';
+
+  const filasServicios = d.servicios.map((s,i) => {
+    const verPrecio = mostrarPrecios && (s.mostrarPrecio !== false);
+    return `<tr>
+      <td>${String(i+1).padStart(2,'0')}</td>
+      <td>${s.nombre}</td>
+      ${mostrarPrecios ? `<td style="text-align:right;font-weight:bold">${verPrecio ? s.precio.toFixed(2) : '<span style="color:#bbb;font-style:italic">—</span>'}</td>` : ''}
+    </tr>`;
+  }).join('');
+
+  // Filas de mano de obra y totales
+  const subtotalRow = mostrarPrecios && d.moActivo ? `
+    <tr class="subtotal-tr">
+      <td colspan="2" style="text-align:right">Subtotal servicios</td>
+      <td style="text-align:right">${d.subtotalServicios.toFixed(2)}</td>
+    </tr>` : '';
+  const moRow = mostrarPrecios && d.moActivo ? `
+    <tr class="mo-tr">
+      <td colspan="2" style="text-align:right">🔧 Mano de obra (${d.moPct}%)</td>
+      <td style="text-align:right">${d.moMonto.toFixed(2)}</td>
+    </tr>` : '';
+  const totalRow = mostrarPrecios
+    ? `<tr class="total-tr"><td colspan="2" style="text-align:right;font-size:11px">TOTAL</td><td style="text-align:right;font-size:15px">S/ ${d.total.toFixed(2)}</td></tr>`
+    : `<tr class="total-tr"><td colspan="1" style="text-align:right;font-size:11px">TOTAL</td><td style="text-align:right;font-size:15px">S/ ${d.total.toFixed(2)}</td></tr>`;
+
+  return `<div class="preview-doc">
+    <div class="ph">
+      ${logoHtml}
+      <div class="ph-empresa">${(cfg.empresa||'MAGI DECORACIONES').toUpperCase()}</div>
+      ${cfg.ruc?`<div class="ph-sub">RUC: ${cfg.ruc}</div>`:''}
+      ${cfg.dir||cfg.ciudad?`<div class="ph-sub">${[cfg.dir,cfg.ciudad].filter(Boolean).join(' · ')}</div>`:''}
+      ${cfg.tel||cfg.email?`<div class="ph-sub">${[cfg.tel,cfg.email].filter(Boolean).join(' · ')}</div>`:''}
+      <div class="ph-tipo">${esCot?'COTIZACIÓN DE SERVICIOS':'CONTRATO DE SERVICIOS'}</div>
+    </div>
+    <div class="meta-row">
+      <span><strong>N.°:</strong> ${d.numero||'—'}</span>
+      <span><strong>Emisión:</strong> ${new Date().toLocaleDateString('es-PE')}</span>
+      <span><strong>Evento:</strong> ${fmtFecha(d.fecha)}</span>
+    </div>
+    <div class="sec-title">I. DATOS DEL CLIENTE</div>
+    <div class="grid2">
+      <div class="pfield"><label>Nombre</label><span>${d.nombre}</span></div>
+      <div class="pfield"><label>DNI</label><span>${d.dni}</span></div>
+      <div class="pfield"><label>Teléfono</label><span>${d.tel||'—'}</span></div>
+      <div class="pfield"><label>Correo</label><span>${d.email||'—'}</span></div>
+      <div class="pfield"><label>Dirección</label><span>${d.dir||'—'}</span></div>
+      <div class="pfield"><label>Ciudad</label><span>${d.ciudad||'—'}</span></div>
+    </div>
+    <div class="sec-title">II. DATOS DEL EVENTO</div>
+    <div class="grid2">
+      <div class="pfield"><label>Tipo</label><span>${d.tipo_evento}</span></div>
+      <div class="pfield"><label>Fecha</label><span>${fmtFecha(d.fecha)}</span></div>
+      <div class="pfield"><label>Horario</label><span>${d.hora||'—'}${d.horafin?' — '+d.horafin:''}</span></div>
+      <div class="pfield"><label>Invitados</label><span>${d.invitados||'—'}</span></div>
+      <div class="pfield"><label>Local</label><span>${d.local||'—'}</span></div>
+    </div>
+    <div class="sec-title">III. SERVICIOS${mostrarPrecios?' Y PRECIOS':''}</div>
+    <table>
+      <thead><tr><th>#</th><th>Servicio</th>${mostrarPrecios?'<th style="text-align:right">Precio (S/)</th>':''}</tr></thead>
+      <tbody>
+        ${filasServicios}
+        ${subtotalRow}
+        ${moRow}
+        ${totalRow}
+      </tbody>
+    </table>
+    ${pagoHTML}
+    <div class="sec-title">${condSec}. TÉRMINOS Y CONDICIONES</div>
+    <ol style="font-size:11px;color:#555;padding-left:18px;line-height:1.8">
+      ${conds.map(c=>`<li>${c}</li>`).join('')}
+    </ol>
+    ${firmasHTML}
+    <div class="footer-doc">${cfg.empresa||'Magi Decoraciones'} · Organización Integral de Eventos · Gracias por su preferencia</div>
+  </div>`;
+}
+
+// ── PDF ────────────────────────────────────────────────────────
+async function generarPDF(numeroForzado) {
+  const d = getDatos();
+  const err = validar(d);
+  if (err) { showNotif(err, true); return; }
+  closePreview();
+  if (!numeroForzado) {
+    const r = await fetch(`${API}/siguiente-numero/${d.tipo}`);
+    numeroForzado = (await r.json()).numero;
+  }
+  d.numero = numeroForzado;
+
+  const esCot = d.tipo === 'cotizacion';
+  const mostrarPrecios = !esCot || d.mostrarPreciosGlobal !== false;
+
+  const doc = new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+  const W=210,H=297,ml=16,mr=16; let y=12;
+  function drawBorder(){doc.setDrawColor(201,168,76);doc.setLineWidth(0.8);doc.rect(7,7,W-14,H-14);doc.setLineWidth(0.3);doc.rect(9,9,W-18,H-18);}
+  drawBorder();
+  const addPage=()=>{doc.addPage();y=12;drawBorder();};
+  const checkY=n=>{if(y+n>H-14)addPage();};
+
+  if(logoDataURL){try{doc.addImage(logoDataURL,'PNG',ml,y,28,14);}catch(e){}}
+  const hx=logoDataURL?ml+32:ml, hw=W-ml-mr-(logoDataURL?32:0);
+  doc.setFillColor(26,26,46);doc.rect(hx,y,hw,22,'F');
+  doc.setFillColor(201,168,76);doc.rect(hx,y,hw,1.2,'F');doc.rect(hx,y+20.8,hw,1.2,'F');
+  doc.setFont('helvetica','bold');doc.setFontSize(15);doc.setTextColor(201,168,76);
+  doc.text((cfg.empresa||'MAGI DECORACIONES').toUpperCase(),hx+hw/2,y+9,{align:'center'});
+  doc.setFontSize(7.5);doc.setTextColor(200,200,200);
+  const sub=[cfg.ruc?'RUC: '+cfg.ruc:'',[cfg.dir,cfg.ciudad].filter(Boolean).join(', ')].filter(Boolean).join('  ·  ');
+  if(sub)doc.text(sub,hx+hw/2,y+14.5,{align:'center'});
+  doc.setFontSize(9.5);doc.setTextColor(240,208,128);
+  doc.text(esCot?'COTIZACIÓN DE SERVICIOS':'CONTRATO DE SERVICIOS',hx+hw/2,y+20,{align:'center'});
+  y+=28;
+
+  doc.setFontSize(8);doc.setFont('helvetica','normal');doc.setTextColor(70,70,70);
+  doc.text(`N.°: ${d.numero}`,ml+2,y);
+  doc.text(`Emisión: ${new Date().toLocaleDateString('es-PE')}`,W/2,y,{align:'center'});
+  doc.text(`Evento: ${fmtFecha(d.fecha)}`,W-mr-2,y,{align:'right'});
+  y+=8;
+
+  const cw=(W-ml-mr)/2-3;
+  function secH(t){checkY(10);doc.setFillColor(26,26,46);doc.rect(ml,y,W-ml-mr,7,'F');doc.setDrawColor(201,168,76);doc.setLineWidth(0.3);doc.line(ml,y+7,W-mr,y+7);doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(201,168,76);doc.text(t,ml+3,y+5);y+=10;}
+  function f2(lbl,val,x,yw,lw){doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(130,130,130);doc.text(lbl+':',x,yw);doc.setFont('helvetica','normal');doc.setTextColor(30,30,30);doc.text(String(val||'—'),x+lw,yw);}
+
+  secH('I.  DATOS DEL CLIENTE');
+  f2('Nombre',d.nombre,ml+2,y,26);f2('DNI',d.dni,ml+cw+5,y,26);y+=6;
+  f2('Teléfono',d.tel||'—',ml+2,y,26);f2('Correo',d.email||'—',ml+cw+5,y,30);y+=6;
+  f2('Dirección',d.dir||'—',ml+2,y,26);f2('Ciudad',d.ciudad||'—',ml+cw+5,y,26);y+=10;
+
+  secH('II.  DATOS DEL EVENTO');
+  f2('Tipo',d.tipo_evento,ml+2,y,26);f2('Fecha',fmtFecha(d.fecha),ml+cw+5,y,26);y+=6;
+  f2('Horario',(d.hora||'—')+(d.horafin?' — '+d.horafin:''),ml+2,y,26);f2('Invitados',d.invitados||'—',ml+cw+5,y,26);y+=6;
+  f2('Local',d.local||'—',ml+2,y,26);y+=10;
+
+  secH(`III.  ${mostrarPrecios?'DETALLE DE SERVICIOS Y PRECIOS':'SERVICIOS INCLUIDOS'}`);
+
+  const cx = mostrarPrecios
+    ? [ml+2, ml+14, ml+14+84, ml+14+84+22]
+    : [ml+2, ml+14];
+
+  doc.setFillColor(240,225,150);doc.rect(ml+1,y,W-ml-mr-2,6.5,'F');
+  doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(26,26,46);
+  doc.text('#',cx[0]+1,y+4.5);doc.text('Servicio',cx[1],y+4.5);
+  if(mostrarPrecios){
+    doc.text('Cant.',cx[2]+5,y+4.5,{align:'center'});
+    doc.text('Precio (S/)',cx[3]+20,y+4.5,{align:'right'});
+  }
+  y+=7;
+
+  d.servicios.forEach((s,i)=>{
+    checkY(7);
+    if(i%2===0){doc.setFillColor(250,250,250);doc.rect(ml+1,y-1,W-ml-mr-2,7,'F');}
+    doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(100,100,100);
+    doc.text(String(i+1).padStart(2,'0'),cx[0]+1,y+4);
+    doc.setTextColor(30,30,30);doc.text(s.nombre,cx[1],y+4);
+    if(mostrarPrecios){
+      doc.setTextColor(80,80,80);doc.text('1',cx[2]+5,y+4,{align:'center'});
+      doc.setFont('helvetica','bold');doc.setTextColor(30,30,30);
+      const verPrecio = s.mostrarPrecio !== false;
+      doc.text(verPrecio ? s.precio.toFixed(2) : '—', cx[3]+22, y+4, {align:'right'});
+    }
+    y+=7;
+  });
+
+  // Subtotal + Mano de obra en PDF (solo si mostrarPrecios)
+  if(mostrarPrecios && d.moActivo){
+    checkY(8);
+    doc.setFillColor(240,240,240);doc.rect(ml+1,y,W-ml-mr-2,7,'F');
+    doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(100,100,100);
+    doc.text('Subtotal servicios',cx[1],y+4.5);
+    doc.setFont('helvetica','bold');doc.setTextColor(60,60,60);
+    doc.text(d.subtotalServicios.toFixed(2),cx[3]+22,y+4.5,{align:'right'});
+    y+=7;
+
+    checkY(8);
+    doc.setFillColor(253,245,220);doc.rect(ml+1,y,W-ml-mr-2,8,'F');
+    doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(122,92,10);
+    doc.text(`Mano de obra (${d.moPct}%)`,cx[1],y+5);
+    doc.text(d.moMonto.toFixed(2),cx[3]+22,y+5,{align:'right'});
+    y+=8;
+  }
+
+  // Fila TOTAL
+  checkY(10);doc.setFillColor(26,26,46);doc.rect(ml+1,y,W-ml-mr-2,9,'F');
+  doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(201,168,76);
+  if(mostrarPrecios){
+    doc.text('TOTAL DEL PAQUETE',cx[1],y+6);
+    doc.setFontSize(10);doc.text('S/ '+d.total.toFixed(2),cx[3]+22,y+6.5,{align:'right'});
+  } else {
+    doc.text('TOTAL DEL PAQUETE',cx[1],y+6);
+    doc.setFontSize(10);doc.text('S/ '+d.total.toFixed(2),W-mr-4,y+6.5,{align:'right'});
+  }
+  y+=14;
+
+  const tienePago=d.tipo==='contrato'&&(d.adelanto||d.cuota2||d.saldo);
+  if(tienePago){
+    checkY(28);secH('IV.  CONDICIONES DE PAGO');
+    [['Adelanto / Separación',d.adelanto],['Segunda cuota',d.cuota2],['Saldo al evento',d.saldo]]
+      .filter(p=>p[1]).forEach(p=>{f2(p[0],'S/ '+parseFloat(p[1]).toFixed(2),ml+2,y,42);y+=6;});
+    if(d.obs){doc.setFont('helvetica','italic');doc.setFontSize(7.5);doc.setTextColor(100,80,20);doc.text('Nota: '+d.obs,ml+2,y);y+=7;}
+    y+=4;
+  }
+
+  const condSec=tienePago?'V':'IV', firmaSec=tienePago?'VI':'V';
+  const conds=((esCot?cfg.cond_cot:cfg.cond_con)||'').split('\n').filter(Boolean);
+  checkY(28);secH(`${condSec}.  TÉRMINOS Y CONDICIONES`);
+  doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(55,55,55);
+  conds.forEach((c,i)=>{checkY(6);doc.text(`${i+1}. ${c}`,ml+4,y);y+=5.5;});
+  y+=6;
+
+  if(d.tipo==='contrato'){
+    checkY(42);secH(`${firmaSec}.  CONFORMIDAD Y FIRMAS`);y+=4;
+    const fw=(W-ml-mr)/2-8;
+    doc.setDrawColor(180,180,180);doc.setLineWidth(0.3);
+    doc.rect(ml+2,y,fw,28);doc.rect(W-mr-2-fw,y,fw,28);
+    doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(50,50,50);
+    doc.text('CLIENTE',ml+2+fw/2,y+6,{align:'center'});
+    doc.text((cfg.empresa||'MAGI DECORACIONES').toUpperCase(),(W-mr-2-fw)+fw/2,y+6,{align:'center'});
+    doc.setLineWidth(0.5);doc.setDrawColor(80,80,80);
+    doc.line(ml+6,y+20,ml+fw-4,y+20);doc.line(W-mr-fw+2,y+20,W-mr-6,y+20);
+    doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(100,100,100);
+    doc.text('Firma',ml+2+fw/2,y+24,{align:'center'});
+    doc.text('Firma y Sello',(W-mr-2-fw)+fw/2,y+24,{align:'center'});
+    doc.text(`Nombre: ${d.nombre}`,ml+4,y+28.5);
+    doc.text(`DNI: ${d.dni}`,ml+4,y+31.5);
+    if(cfg.ruc)doc.text(`RUC: ${cfg.ruc}`,(W-mr-2-fw)+4,y+28.5);
+    y+=36;
+  }
+
+  doc.setFontSize(7);doc.setTextColor(160,160,160);doc.setFont('helvetica','italic');
+  doc.text(`${cfg.empresa||'Magi Decoraciones'}  ·  Organización Integral de Eventos  ·  Gracias por su preferencia`,W/2,H-9,{align:'center'});
+  doc.save(`${d.numero}_${d.nombre.replace(/\s+/g,'_')}.pdf`);
+  showNotif('✅ PDF descargado correctamente');
+}
+
+// ── CONFIG ────────────────────────────────────────────────────
+async function cargarConfig() {
+  try {
+    const res = await fetch(`${API}/config`);
+    cfg = await res.json();
+    logoDataURL = cfg.logo || null;
+    document.getElementById('cfg_empresa').value  = cfg.empresa  || '';
+    document.getElementById('cfg_ruc').value      = cfg.ruc      || '';
+    document.getElementById('cfg_tel').value      = cfg.tel      || '';
+    document.getElementById('cfg_email').value    = cfg.email    || '';
+    document.getElementById('cfg_dir').value      = cfg.dir      || '';
+    document.getElementById('cfg_ciudad').value   = cfg.ciudad   || '';
+    document.getElementById('cfg_cond_cot').value = cfg.cond_cot || '';
+    document.getElementById('cfg_cond_con').value = cfg.cond_con || '';
+    document.getElementById('nav-empresa-name').textContent = cfg.empresa || 'Magi Decoraciones';
+    actualizarNavLogo();
+    if(logoDataURL){
+      document.getElementById('logo-preview-wrap').innerHTML = `<img src="${logoDataURL}" class="logo-preview">`;
+      document.getElementById('btn-quitar-logo').style.display = 'inline-flex';
+    }
+  } catch(e){ console.error('Error cargando config:', e); }
+}
+
+async function guardarConfig() {
+  cfg.empresa  = document.getElementById('cfg_empresa').value.trim() || 'Magi Decoraciones';
+  cfg.ruc      = document.getElementById('cfg_ruc').value.trim();
+  cfg.tel      = document.getElementById('cfg_tel').value.trim();
+  cfg.email    = document.getElementById('cfg_email').value.trim();
+  cfg.dir      = document.getElementById('cfg_dir').value.trim();
+  cfg.ciudad   = document.getElementById('cfg_ciudad').value.trim();
+  cfg.cond_cot = document.getElementById('cfg_cond_cot').value.trim();
+  cfg.cond_con = document.getElementById('cfg_cond_con').value.trim();
+  cfg.logo     = logoDataURL || '';
+  try {
+    await fetch(`${API}/config`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(cfg)});
+    actualizarNavLogo();
+    document.getElementById('nav-empresa-name').textContent = cfg.empresa;
+    showNotif('✅ Configuración guardada');
+  } catch(e){ showNotif('Error al guardar', true); }
+}
+
+function actualizarNavLogo() {
+  document.getElementById('nav-logo-wrap').innerHTML = logoDataURL
+    ? `<img src="${logoDataURL}" class="nav-logo-img">`
+    : `<div class="nav-logo-ph">✦</div>`;
+}
+
+function cargarLogo(input) {
+  const file = input.files[0]; if(!file) return;
+  const r = new FileReader();
+  r.onload = e => {
+    logoDataURL = e.target.result;
+    document.getElementById('logo-preview-wrap').innerHTML = `<img src="${logoDataURL}" class="logo-preview">`;
+    document.getElementById('btn-quitar-logo').style.display = 'inline-flex';
+    showNotif('Logo cargado — guarda la configuración');
+  };
+  r.readAsDataURL(file);
+}
+
+function quitarLogo() {
+  logoDataURL = null;
+  document.getElementById('logo-preview-wrap').innerHTML = `<div style="font-size:36px">📁</div><div style="font-size:12px;color:#888;margin-top:8px">Haz clic para subir tu logo</div>`;
+  document.getElementById('btn-quitar-logo').style.display = 'none';
+  document.getElementById('logo-input').value = '';
+}
+
+function showNotif(msg, isErr=false) {
+  const n = document.getElementById('notif');
+  n.textContent = msg; n.className = 'notif'+(isErr?' error':'')+' show';
+  setTimeout(()=>n.classList.remove('show'), 3000);
+}
+
+init();
+</script>
+</body>
+</html>
